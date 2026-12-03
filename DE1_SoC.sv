@@ -1,9 +1,6 @@
 module DE1_SoC (
     //////////// CLOCK //////////
     input               CLOCK_50,
-    input               CLOCK2_50,
-    input               CLOCK3_50,
-    input               CLOCK4_50,
 
     //////////// KEY (Active-Low Pushbuttons) //////////
     input       [3:0]   KEY,

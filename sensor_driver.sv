@@ -13,7 +13,7 @@ module sensor_driver #(
     parameter TRIG_CYCLES  = 500,
     parameter CM_CYCLES    = 2900,
     parameter MAX_CM       = 400,
-    parameter WAIT_TIMEOUT = 250_000      // 5 ms
+    parameter WAIT_TIMEOUT = 1000      // 1 ms
 )(
     input  logic       clk, reset, start, echo,
     output logic       trig, done,
@@ -76,4 +76,4 @@ module sensor_driver #(
     end
 
     assign trig = (state == TRIG); // moore output for trig
-endmodule
+endmodule// sensor_driver
