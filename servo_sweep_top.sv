@@ -7,7 +7,7 @@ module servo_sweep_top #(
     parameter int PERIOD    = 1_000_000,  // 20 ms @ 50 MHz
     parameter int MIN_P     = 25_000,     // 1.0 ms
     parameter int MAX_P     = 120_000,    // 2.0 ms
-    parameter int SWEEP_MS  = 2000,       // one-way sweep time
+    parameter int SWEEP_MS  = 5000,       // one-way sweep time
     parameter int SERVO_PIN = 33          // placeholder: check the header map
 )(
     input  logic        CLOCK_50,
@@ -37,7 +37,7 @@ module servo_sweep_top #(
     ) servo (
         .clk(CLOCK_50), .reset(reset),
         .pulse_tick(pulse_length),
-        .PWM_signal(pwm), .frame_done(frame_done)
+        .PWM_signal(pwm), .frame_end(frame_done)
     );
 
     genvar g;
