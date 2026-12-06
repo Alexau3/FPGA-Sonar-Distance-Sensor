@@ -8,25 +8,34 @@ module servo_sweep_FSM #(
 	parameter int STEP      = (MAX_PULSE - MIN_PULSE) / FRAMES_PER_SWEEP
 ) (
 	input logic clk, reset, period_done,
-	output [19:0] pulse_length
+	output logic [19:0] pulse_length,
+	output logic [7:0] idx,
+	output logic moving_right
 );
+	localparam int IDX_MAX = (MAX_PULSE - MIN_PULSE) / STEP;                       // 200
+	localparam int IDX_MID = (((MIN_PULSE + MAX_PULSE) / 2) - MIN_PULSE) / STEP;   // 100
+	
 	enum logic [1:0] {S_IDLE, S_LEFT, S_RIGHT} ps, ns;
 	
 	logic [19:0] counter, next_count;
+	logic [7:0]  next_idx;
 	
 	always_ff @(posedge clk) begin
 		if(reset) begin
 			ps <= S_IDLE;
 			counter <= 20'((MIN_PULSE + MAX_PULSE) / 2);  // 75000, centered
+			idx <= 8'(IDX_MID);
 		end else if (period_done) begin
 			ps <= ns;
 			counter <= next_count;
+			idx <= next_idx;
 		end
 	end
 	
 	always_comb begin
 		ns = ps;
 		next_count = counter;
+		next_idx = idx;
 		case (ps)
 			S_IDLE: ns = S_LEFT;
 			
@@ -34,16 +43,20 @@ module servo_sweep_FSM #(
 				if (counter <= MIN_PULSE + STEP) begin
 					ns = S_RIGHT;
 					next_count = 20'(MIN_PULSE);
+					next_idx = 8'd0;
 				end else
 					next_count = counter - 20'(STEP);
+					next_idx = idx - 8'd1;
 			end
 			
 			S_RIGHT: begin
 				if (counter >= MAX_PULSE - STEP) begin
 					ns = S_LEFT;
 					next_count = 20'(MAX_PULSE);
+					next_idx = 8'(IDX_MAX);
 				end else
 					next_count = counter + 20'(STEP);
+					next_idx = idx + 8'd1;
 			end
 			
 			default: ns = S_IDLE;
@@ -52,5 +65,6 @@ module servo_sweep_FSM #(
 	end
 	
 	assign pulse_length = counter;
+	assign moving_right = (ps == S_RIGHT);
 
 endmodule  // servo_sweep_FSM
