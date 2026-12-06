@@ -13,7 +13,7 @@ module sensor_driver #(
     parameter TRIG_CYCLES  = 500,
     parameter CM_CYCLES    = 2900,
     parameter MAX_CM       = 400,
-    parameter WAIT_TIMEOUT = 250_000      // 5 ms
+    parameter WAIT_TIMEOUT = 250_000         // 5 ms
 )(
     input  logic       clk, reset, start, echo,
     output logic       trig, done,
@@ -21,7 +21,7 @@ module sensor_driver #(
 );
     typedef enum logic [1:0] {IDLE, TRIG, WAIT, MEASURE} state_t;
     state_t      state;
-    logic [20:0] count;// reusable counter used to keep track of trig cycle cm cycle and wait timeout
+    logic [20:0] count;// reusable counter used to compate with trig cycle, cm cycle, and wait timeout
     logic [8:0]  cm; // distance to object
     logic        echo_meta, echo_sync; // synch logic
 

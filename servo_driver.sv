@@ -6,7 +6,7 @@ module servo_driver #(
 )(
 	input logic clk, reset,
 	input logic [19:0] pulse_tick,
-	output logic PWM_signal
+	output logic PWM_signal, frame_done
 );
 
 	logic [19:0] counter;
@@ -15,7 +15,7 @@ module servo_driver #(
 	logic frame_end;
 
 	assign frame_end = (counter == PERIOD - 1);
-
+	assign frame_done = frame_end;
 	// Frame counter for for 50Hz freq PWM
 	always_ff @(posedge clk) begin
 		if (reset)
