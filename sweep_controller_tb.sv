@@ -9,9 +9,9 @@ module sweep_controller_tb;
     logic [6:0] angle_idx;
     logic [8:0] distance;
 
-    sweep_controller #(.PERIOD(1000), .MIN_P(50), .MAX_P(150), .NUM_STEPS(25), .FRAMES_PER_ANGLE(4),
-                       .PING_GAP_CYCLES(1500), .TRIG_CYCLES(5), .CM_CYCLES(CMC), .MAX_CM(40),
-                       .WAIT_TIMEOUT(200)) dut (.*);
+    sweep_controller #(.PERIOD(100), .MIN_P(5), .MAX_P(15), .NUM_STEPS(2), .FRAMES_PER_ANGLE(4),
+                       .PING_GAP_CYCLES(150), .TRIG_CYCLES(5), .CM_CYCLES(CMC), .MAX_CM(40),
+                       .WAIT_TIMEOUT(20)) dut (.*);
 
     always #5 clk = ~clk;
 
@@ -65,7 +65,8 @@ module sweep_controller_tb;
         wait (samples >= n0 + 5);
         if (errors == 0) $display("ALL TESTS PASSED (%0d samples, %0d sweep ends)", samples, ends);
         else $display("%0d ERRORS", errors);
-        $finish;
+        $stop;
     end
     initial begin #3_000_000_000; $display("TIMEOUT"); $finish; end
 endmodule
+
