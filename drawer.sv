@@ -1,4 +1,4 @@
-/* Draws a star by feeding 10 line segments, one at a time, to a line_drawer.
+/* Draws radar layout, feeding one line segment at a time, to a line_drawer.
  *
  * Inputs:
 		reset		  - reset the state of the drawer to idle
@@ -9,11 +9,11 @@
  *   x0,y0,x1,y1 - endpoints for the current segment
  *   line_reset  - pulse to load the segment into line_drawer
  */
- module drawer#(parameter int ID_BITS = 6, parameter int LAST = 9)(
+
+module drawer#(parameter int ID_BITS = 7, parameter int LAST = 65)(
 	input logic clk, reset, start, line_done, step,
-	output logic line_reset,
-	output logic [10:
-	0] x0, y0, x1, y1
+	output logic line_reset, drawing, done,
+	output logic [10:0] x0, y0, x1, y1
  );
  
  
@@ -69,64 +69,82 @@
 		else if(incr_id) id <= id + 1;
 	end
 	
-	assign done_draw = (id == LAST); // status 
+	assign done_draw = (id == LAST); // status
+	assign drawing = (ps == S_RUN);
+	assign done = (ps == S_RUN) & line_done & done_draw; // output done signal
 	
 	always_comb begin
 		case(id)
-//			4'd0:    begin x0 = 320; y0 = 40;  x1 = 370; y1 = 190; end
-//			4'd1:    begin x0 = 320; y0 = 40;  x1 = 270; y1 = 190; end
-//			4'd2:    begin x0 = 120; y0 = 190; x1 = 270; y1 = 190; end
-//			4'd3:    begin x0 = 120; y0 = 190; x1 = 220; y1 = 290; end
-//			4'd4:    begin x0 = 170; y0 = 440; x1 = 220; y1 = 290; end
-//			4'd5:    begin x0 = 170; y0 = 440; x1 = 320; y1 = 340; end
-//			4'd6:    begin x0 = 320; y0 = 340; x1 = 470; y1 = 440; end
-//			4'd7:    begin x0 = 420; y0 = 290; x1 = 470; y1 = 440; end
-//			4'd8:    begin x0 = 520; y0 = 190; x1 = 420; y1 = 290; end
-//			4'd9:    begin x0 = 370; y0 = 190; x1 = 520; y1 = 190; end
-//			default: begin x0 = 0;   y0 = 0;   x1 = 0;   y1 = 0;   end
-			
-			6'd0: begin x0 = 11'd240; y0 = 11'd330; x1 = 11'd110; y1 = 11'd230; end
-			6'd1: begin x0 = 11'd110; y0 = 11'd230; x1 = 11'd199; y1 = 11'd212; end
-			6'd2: begin x0 = 11'd199; y0 = 11'd212; x1 = 11'd170; y1 = 11'd90; end
-			6'd3: begin x0 = 11'd170; y0 = 11'd90; x1 = 11'd274; y1 = 11'd157; end
-			6'd4: begin x0 = 11'd274; y0 = 11'd157; x1 = 11'd320; y1 = 11'd40; end
-			6'd5: begin x0 = 11'd320; y0 = 11'd40; x1 = 11'd366; y1 = 11'd157; end
-			6'd6: begin x0 = 11'd366; y0 = 11'd157; x1 = 11'd470; y1 = 11'd90; end
-			6'd7: begin x0 = 11'd470; y0 = 11'd90; x1 = 11'd441; y1 = 11'd212; end
-			6'd8: begin x0 = 11'd441; y0 = 11'd212; x1 = 11'd530; y1 = 11'd230; end
-			6'd9: begin x0 = 11'd530; y0 = 11'd230; x1 = 11'd400; y1 = 11'd330; end
-			6'd10: begin x0 = 11'd240; y0 = 11'd330; x1 = 11'd255; y1 = 11'd400; end
-			6'd11: begin x0 = 11'd255; y0 = 11'd400; x1 = 11'd320; y1 = 11'd440; end
-			6'd12: begin x0 = 11'd320; y0 = 11'd440; x1 = 11'd385; y1 = 11'd400; end
-			6'd13: begin x0 = 11'd385; y0 = 11'd400; x1 = 11'd400; y1 = 11'd330; end
-			6'd14: begin x0 = 11'd240; y0 = 11'd330; x1 = 11'd290; y1 = 11'd300; end
-			6'd15: begin x0 = 11'd290; y0 = 11'd300; x1 = 11'd350; y1 = 11'd300; end
-			6'd16: begin x0 = 11'd350; y0 = 11'd300; x1 = 11'd400; y1 = 11'd330; end
-			6'd17: begin x0 = 11'd320; y0 = 11'd225; x1 = 11'd340; y1 = 11'd233; end
-			6'd18: begin x0 = 11'd340; y0 = 11'd233; x1 = 11'd348; y1 = 11'd255; end
-			6'd19: begin x0 = 11'd348; y0 = 11'd255; x1 = 11'd340; y1 = 11'd277; end
-			6'd20: begin x0 = 11'd340; y0 = 11'd277; x1 = 11'd320; y1 = 11'd285; end
-			6'd21: begin x0 = 11'd320; y0 = 11'd285; x1 = 11'd300; y1 = 11'd277; end
-			6'd22: begin x0 = 11'd300; y0 = 11'd277; x1 = 11'd292; y1 = 11'd255; end
-			6'd23: begin x0 = 11'd292; y0 = 11'd255; x1 = 11'd300; y1 = 11'd233; end
-			6'd24: begin x0 = 11'd300; y0 = 11'd233; x1 = 11'd320; y1 = 11'd225; end
-			6'd25: begin x0 = 11'd300; y0 = 11'd277; x1 = 11'd290; y1 = 11'd300; end
-			6'd26: begin x0 = 11'd340; y0 = 11'd277; x1 = 11'd350; y1 = 11'd300; end
-			6'd27: begin x0 = 11'd312; y0 = 11'd255; x1 = 11'd320; y1 = 11'd272; end
-			6'd28: begin x0 = 11'd320; y0 = 11'd272; x1 = 11'd328; y1 = 11'd255; end
-			6'd29: begin x0 = 11'd328; y0 = 11'd255; x1 = 11'd312; y1 = 11'd255; end
-			6'd30: begin x0 = 11'd306; y0 = 11'd245; x1 = 11'd310; y1 = 11'd245; end
-			6'd31: begin x0 = 11'd330; y0 = 11'd245; x1 = 11'd334; y1 = 11'd245; end
-			6'd32: begin x0 = 11'd295; y0 = 11'd425; x1 = 11'd295; y1 = 11'd465; end
-			6'd33: begin x0 = 11'd345; y0 = 11'd425; x1 = 11'd345; y1 = 11'd465; end
-			6'd34: begin x0 = 11'd295; y0 = 11'd465; x1 = 11'd275; y1 = 11'd475; end
-			6'd35: begin x0 = 11'd295; y0 = 11'd465; x1 = 11'd315; y1 = 11'd475; end
-			6'd36: begin x0 = 11'd345; y0 = 11'd465; x1 = 11'd325; y1 = 11'd475; end
-			6'd37: begin x0 = 11'd345; y0 = 11'd465; x1 = 11'd365; y1 = 11'd475; end
-			
+			7'd0: begin x0 = 11'd380; y0 = 11'd420; x1 = 11'd378; y1 = 11'd404; end
+			7'd1: begin x0 = 11'd378; y0 = 11'd404; x1 = 11'd372; y1 = 11'd390; end
+			7'd2: begin x0 = 11'd372; y0 = 11'd390; x1 = 11'd362; y1 = 11'd378; end
+			7'd3: begin x0 = 11'd362; y0 = 11'd378; x1 = 11'd350; y1 = 11'd368; end
+			7'd4: begin x0 = 11'd350; y0 = 11'd368; x1 = 11'd336; y1 = 11'd362; end
+			7'd5: begin x0 = 11'd336; y0 = 11'd362; x1 = 11'd320; y1 = 11'd360; end
+			7'd6: begin x0 = 11'd320; y0 = 11'd360; x1 = 11'd304; y1 = 11'd362; end
+			7'd7: begin x0 = 11'd304; y0 = 11'd362; x1 = 11'd290; y1 = 11'd368; end
+			7'd8: begin x0 = 11'd290; y0 = 11'd368; x1 = 11'd278; y1 = 11'd378; end
+			7'd9: begin x0 = 11'd278; y0 = 11'd378; x1 = 11'd268; y1 = 11'd390; end
+			7'd10: begin x0 = 11'd268; y0 = 11'd390; x1 = 11'd262; y1 = 11'd404; end
+			7'd11: begin x0 = 11'd262; y0 = 11'd404; x1 = 11'd260; y1 = 11'd420; end
+			7'd12: begin x0 = 11'd440; y0 = 11'd420; x1 = 11'd436; y1 = 11'd389; end
+			7'd13: begin x0 = 11'd436; y0 = 11'd389; x1 = 11'd424; y1 = 11'd360; end
+			7'd14: begin x0 = 11'd424; y0 = 11'd360; x1 = 11'd405; y1 = 11'd335; end
+			7'd15: begin x0 = 11'd405; y0 = 11'd335; x1 = 11'd380; y1 = 11'd316; end
+			7'd16: begin x0 = 11'd380; y0 = 11'd316; x1 = 11'd351; y1 = 11'd304; end
+			7'd17: begin x0 = 11'd351; y0 = 11'd304; x1 = 11'd320; y1 = 11'd300; end
+			7'd18: begin x0 = 11'd320; y0 = 11'd300; x1 = 11'd289; y1 = 11'd304; end
+			7'd19: begin x0 = 11'd289; y0 = 11'd304; x1 = 11'd260; y1 = 11'd316; end
+			7'd20: begin x0 = 11'd260; y0 = 11'd316; x1 = 11'd235; y1 = 11'd335; end
+			7'd21: begin x0 = 11'd235; y0 = 11'd335; x1 = 11'd216; y1 = 11'd360; end
+			7'd22: begin x0 = 11'd216; y0 = 11'd360; x1 = 11'd204; y1 = 11'd389; end
+			7'd23: begin x0 = 11'd204; y0 = 11'd389; x1 = 11'd200; y1 = 11'd420; end
+			7'd24: begin x0 = 11'd500; y0 = 11'd420; x1 = 11'd494; y1 = 11'd373; end
+			7'd25: begin x0 = 11'd494; y0 = 11'd373; x1 = 11'd476; y1 = 11'd330; end
+			7'd26: begin x0 = 11'd476; y0 = 11'd330; x1 = 11'd447; y1 = 11'd293; end
+			7'd27: begin x0 = 11'd447; y0 = 11'd293; x1 = 11'd410; y1 = 11'd264; end
+			7'd28: begin x0 = 11'd410; y0 = 11'd264; x1 = 11'd367; y1 = 11'd246; end
+			7'd29: begin x0 = 11'd367; y0 = 11'd246; x1 = 11'd320; y1 = 11'd240; end
+			7'd30: begin x0 = 11'd320; y0 = 11'd240; x1 = 11'd273; y1 = 11'd246; end
+			7'd31: begin x0 = 11'd273; y0 = 11'd246; x1 = 11'd230; y1 = 11'd264; end
+			7'd32: begin x0 = 11'd230; y0 = 11'd264; x1 = 11'd193; y1 = 11'd293; end
+			7'd33: begin x0 = 11'd193; y0 = 11'd293; x1 = 11'd164; y1 = 11'd330; end
+			7'd34: begin x0 = 11'd164; y0 = 11'd330; x1 = 11'd146; y1 = 11'd373; end
+			7'd35: begin x0 = 11'd146; y0 = 11'd373; x1 = 11'd140; y1 = 11'd420; end
+			7'd36: begin x0 = 11'd560; y0 = 11'd420; x1 = 11'd552; y1 = 11'd358; end
+			7'd37: begin x0 = 11'd552; y0 = 11'd358; x1 = 11'd528; y1 = 11'd300; end
+			7'd38: begin x0 = 11'd528; y0 = 11'd300; x1 = 11'd490; y1 = 11'd250; end
+			7'd39: begin x0 = 11'd490; y0 = 11'd250; x1 = 11'd440; y1 = 11'd212; end
+			7'd40: begin x0 = 11'd440; y0 = 11'd212; x1 = 11'd382; y1 = 11'd188; end
+			7'd41: begin x0 = 11'd382; y0 = 11'd188; x1 = 11'd320; y1 = 11'd180; end
+			7'd42: begin x0 = 11'd320; y0 = 11'd180; x1 = 11'd258; y1 = 11'd188; end
+			7'd43: begin x0 = 11'd258; y0 = 11'd188; x1 = 11'd200; y1 = 11'd212; end
+			7'd44: begin x0 = 11'd200; y0 = 11'd212; x1 = 11'd150; y1 = 11'd250; end
+			7'd45: begin x0 = 11'd150; y0 = 11'd250; x1 = 11'd112; y1 = 11'd300; end
+			7'd46: begin x0 = 11'd112; y0 = 11'd300; x1 = 11'd88; y1 = 11'd358; end
+			7'd47: begin x0 = 11'd88; y0 = 11'd358; x1 = 11'd80; y1 = 11'd420; end
+			7'd48: begin x0 = 11'd620; y0 = 11'd420; x1 = 11'd610; y1 = 11'd342; end
+			7'd49: begin x0 = 11'd610; y0 = 11'd342; x1 = 11'd580; y1 = 11'd270; end
+			7'd50: begin x0 = 11'd580; y0 = 11'd270; x1 = 11'd532; y1 = 11'd208; end
+			7'd51: begin x0 = 11'd532; y0 = 11'd208; x1 = 11'd470; y1 = 11'd160; end
+			7'd52: begin x0 = 11'd470; y0 = 11'd160; x1 = 11'd398; y1 = 11'd130; end
+			7'd53: begin x0 = 11'd398; y0 = 11'd130; x1 = 11'd320; y1 = 11'd120; end
+			7'd54: begin x0 = 11'd320; y0 = 11'd120; x1 = 11'd242; y1 = 11'd130; end
+			7'd55: begin x0 = 11'd242; y0 = 11'd130; x1 = 11'd170; y1 = 11'd160; end
+			7'd56: begin x0 = 11'd170; y0 = 11'd160; x1 = 11'd108; y1 = 11'd208; end
+			7'd57: begin x0 = 11'd108; y0 = 11'd208; x1 = 11'd60; y1 = 11'd270; end
+			7'd58: begin x0 = 11'd60; y0 = 11'd270; x1 = 11'd30; y1 = 11'd342; end
+			7'd59: begin x0 = 11'd30; y0 = 11'd342; x1 = 11'd20; y1 = 11'd420; end
+			7'd60: begin x0 = 11'd20; y0 = 11'd420; x1 = 11'd620; y1 = 11'd420; end
+			7'd61: begin x0 = 11'd320; y0 = 11'd420; x1 = 11'd580; y1 = 11'd270; end
+			7'd62: begin x0 = 11'd320; y0 = 11'd420; x1 = 11'd470; y1 = 11'd160; end
+			7'd63: begin x0 = 11'd320; y0 = 11'd420; x1 = 11'd320; y1 = 11'd120; end
+			7'd64: begin x0 = 11'd320; y0 = 11'd420; x1 = 11'd170; y1 = 11'd160; end
+			7'd65: begin x0 = 11'd320; y0 = 11'd420; x1 = 11'd60; y1 = 11'd270; end
+
 			default: begin x0 = 11'd0; y0 = 11'd0; x1 = 11'd0; y1 = 11'd0; end
 		endcase
 			
 	end
  
- endmodule // star_drawer
+ endmodule // radar_drawer
