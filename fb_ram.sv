@@ -1,7 +1,4 @@
 // 640 x 480 one-bit framebuffer.
-// FIX: the original computed (wy<<9)+(wy<<7)+wx with 11-bit operands, so the index expression was only
-// 11 bits wide and the address wrapped (everything landed in the top few rows). The address is now built
-// in 19 bits (0..307199).
 module fb_ram (
 	input logic wclk, rclk, write_enable, wdata,
 	input logic [10:0] wx, wy,
