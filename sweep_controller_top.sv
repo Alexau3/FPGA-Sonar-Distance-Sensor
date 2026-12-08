@@ -17,7 +17,7 @@ module sweep_controller_top #(
     parameter int MAX_CM           = 400,
     parameter int WAIT_TIMEOUT     = 250_000,
     parameter int HOLD_CYCLES      = 12_500_000,  // display refreshes at most every 0.25 s
-    parameter int SERVO_PIN        = 27,
+    parameter int SERVO_PIN        = 33,
     parameter int TRIG_PIN         = 31,
     parameter int ECHO_PIN         = 29
 )(

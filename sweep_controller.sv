@@ -28,7 +28,7 @@ module sweep_controller#(
 	logic [7:0]  fc;                         // frames counted in the current angle bin
 	logic [21:0] gap_cnt;
 	logic        going_up;
-
+	assign frame_tick = frame_done & ~stop;
 	servo_sweep_FSM #(.MIN_PULSE(MIN_P), .MAX_PULSE(MAX_P), .SWEEP_MS(SWEEP_MS)) sweep (
 		.clk(clk),
 		.reset(reset),
