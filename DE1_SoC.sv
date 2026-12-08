@@ -1,5 +1,5 @@
 module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
-					 CLOCK_50, VGA_R, VGA_G, VGA_B, VGA_BLANK_N, VGA_CLK, VGA_HS, VGA_SYNC_N, VGA_VS);
+					 CLOCK_50, VGA_R, VGA_G, VGA_B, VGA_BLANK_N, VGA_CLK, VGA_HS, VGA_SYNC_N, VGA_VS, GPIO_0);
 	output logic [6:0] HEX0, HEX1, HEX2, HEX3, HEX4, HEX5;
 	output logic [9:0] LEDR;
 	input logic [3:0] KEY;
@@ -14,6 +14,11 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 	output VGA_HS;
 	output VGA_SYNC_N;
 	output VGA_VS;
+	inout  wire [35:0] GPIO_0;     // servo, sensor trig, sensor echo
+
+	localparam int SERVO_PIN = 33;
+	localparam int TRIG_PIN  = 31;
+	localparam int ECHO_PIN  = 29;
 
 	logic reset;                      // video driver reset, kept at 0
 	logic [9:0] x;
@@ -80,14 +85,14 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 							 .done);
 	
 	// the two layers: radar and sweeper
-	fb_ram fb_radar (.clk(CLOCK_50),
+	fb_ram fb_radar (.wclk(CLOCK_50), .rclk(CLOCK_50),
 						  .write_enable(radar_we),
 						  .wdata(~clearing),
 						  .wx(fb_x), .wy(fb_y),
 						  .rx(x), .ry(y),
 						  .rdata(pix_radar));
 	
-	fb_ram fb_sweep (.clk(CLOCK_50),
+	fb_ram fb_sweep (.wclk(CLOCK_50), .rclk(CLOCK_50),
 						  .write_enable(sweep_we),
 						  .wdata(~clearing & sw_color),   // 0 while clearing or erasing
 						  .wx(fb_x), .wy(fb_y),
@@ -119,29 +124,27 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 								 .done(clear_done));
 	
 	// ---------------- servo position and the on-screen sweep ----------------
-	// TEMPORARY tick: one pulse every 20 ms (1,000,000 clocks). Replace with the
-	// real PWM module's period_done when the servo is connected.
-	logic [20:0] tick_cnt;
-	always_ff @(posedge CLOCK_50) begin
-		if (system_reset) begin
-			tick_cnt    <= '0;
-			period_done <= 1'b0;
-		end else if (tick_cnt == 21'd1_999_999) begin
-			tick_cnt    <= '0;
-			period_done <= 1'b1;
-		end else begin
-			tick_cnt    <= tick_cnt + 1'b1;
-			period_done <= 1'b0;
+	// the real servo + sensor controller. tick = one pulse per 20 ms servo frame, servo_idx = sweep line 0..200
+	logic stop, echo, pwm, trig, sample_valid, sweep_end, dir_up;
+	logic [6:0] angle_idx;
+	logic [8:0] distance;
+	assign stop = SW[0];
+	assign echo = GPIO_0[ECHO_PIN];
+
+	sweep_controller ctrl (.clk(CLOCK_50), .reset(system_reset), .stop, .echo,
+								  .pwm, .trig, .angle_idx, .distance, .sample_valid, .sweep_end, .dir_up,
+								  .disp_idx(servo_idx), .tick(period_done));
+
+	// GPIO: drive servo + trig, everything else (including echo) stays an input
+	genvar gp;
+	generate
+		for (gp = 0; gp < 36; gp++) begin : gpio
+			if      (gp == SERVO_PIN) assign GPIO_0[gp] = pwm;
+			else if (gp == TRIG_PIN)  assign GPIO_0[gp] = trig;
+			else                      assign GPIO_0[gp] = 1'bz;
 		end
-	end
-	
-	servo_sweep_FSM servo (.clk(CLOCK_50),
-								  .reset(system_reset),
-								  .period_done,
-								  .pulse_length(),
-								  .idx(servo_idx),
-								  .moving_right());
-	
+	endgenerate
+
 	display_sweep_FSM sweeper (.clk(CLOCK_50),
 							 .reset(system_reset),
 							 .ready,
@@ -154,22 +157,53 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 							 .busy(sw_busy),
 							 .x0(sx0), .y0(sy0), .x1(sx1), .y1(sy1));
 	
-	// ---------------- color: sweep on top of radar ----------------
+	// ---------------- detected objects: red = within threshold, green = farther ----------------
+	// threshold = (SW[4:1] + 1) * 10 cm  (10 .. 160 cm).  Dots are drawn when a sample is saved.
+	logic [7:0] thr_cm;
+	assign thr_cm = 8'((SW[4:1] + 5'd1) * 8'd10);
+
+	logic [10:0] ox, oy;
+	logic obj_g_we, obj_r_we, obj_wdata, obj_busy;
+	logic pix_obj_g, pix_obj_r;
+
+	object_plotter plotter (.clk(CLOCK_50), .reset(system_reset), .ready,
+									.sample_valid, .angle_idx, .distance, .thr_cm,
+									.wx(ox), .wy(oy), .we_green(obj_g_we), .we_red(obj_r_we), .wdata(obj_wdata),
+									.busy(obj_busy));
+
+	// the screen clear also wipes the object layers
+	fb_ram fb_obj_g (.wclk(CLOCK_50), .rclk(CLOCK_50),
+						  .write_enable(clearing | obj_g_we),
+						  .wdata(clearing ? 1'b0 : obj_wdata),
+						  .wx(clearing ? c_x : ox), .wy(clearing ? c_y : oy),
+						  .rx(x), .ry(y), .rdata(pix_obj_g));
+	fb_ram fb_obj_r (.wclk(CLOCK_50), .rclk(CLOCK_50),
+						  .write_enable(clearing | obj_r_we),
+						  .wdata(clearing ? 1'b0 : obj_wdata),
+						  .wx(clearing ? c_x : ox), .wy(clearing ? c_y : oy),
+						  .rx(x), .ry(y), .rdata(pix_obj_r));
+
+	// ---------------- color: red dots, green dots, sweep line, radar ----------------
 	always_comb begin
-		if (pix_sweep)      {r, g, b} = 24'h8CFF8C;   // bright green
-		else if (pix_radar) {r, g, b} = 24'h006E00;   // dim green
-		else                {r, g, b} = 24'h000000;
+		if      (pix_obj_r)  {r, g, b} = 24'hFF2020;   // object within the threshold
+		else if (pix_obj_g)  {r, g, b} = 24'h00FF00;   // object farther away
+		else if (pix_sweep)  {r, g, b} = 24'h8CFF8C;   // bright green sweep line
+		else if (pix_radar)  {r, g, b} = 24'h006E00;   // dim green radar
+		else                 {r, g, b} = 24'h000000;
 	end
-	
-	// debug: LEDR[9] = ready, LEDR[7:2] = servo index bits, LEDR[1] = radar drawing, LEDR[0] = clearing
-	assign LEDR = {ready, 1'b0, servo_idx[7:2], drawing, clearing};
-	
-	assign HEX0 = '1;
-	assign HEX1 = '1;
-	assign HEX2 = '1;
-	assign HEX3 = '1;
-	assign HEX4 = '1;
-	assign HEX5 = '1;
+
+	// HEX5..3 = threshold (cm), HEX2..0 = latest distance
+	radar_status stat (.clk(CLOCK_50), .reset(system_reset), .sample_valid, .distance, .thr_cm,
+							 .HEX0, .HEX1, .HEX2, .HEX3, .HEX4, .HEX5);
+
+	// LEDR: 9 ready, 7 plotter busy, 6 stop, 5 sweeping up, 4 toggles per sample, 3 echo pin, 2 servo PWM, 1 radar drawing, 0 clearing
+	logic sample_led;
+	always_ff @(posedge CLOCK_50) begin
+		if (system_reset) sample_led <= 1'b0;
+		else if (sample_valid) sample_led <= ~sample_led;
+	end
+	assign LEDR = {ready, 1'b0, obj_busy, stop, dir_up, sample_led, echo, pwm, drawing, clearing};
+
 	assign reset = 0;
-	
+
 endmodule  // DE1_SoC

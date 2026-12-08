@@ -296,17 +296,6 @@ set_global_assignment -name EDA_TIME_SCALE "1 ps" -section_id eda_simulation
 set_global_assignment -name EDA_OUTPUT_DATA_FORMAT "SYSTEMVERILOG HDL" -section_id eda_simulation
 set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
 set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
-set_global_assignment -name SYSTEMVERILOG_FILE sweep_controller.sv
-set_global_assignment -name SYSTEMVERILOG_FILE servo_driver.sv
-set_global_assignment -name SYSTEMVERILOG_FILE servo_sweep_FSM.sv
-set_global_assignment -name SYSTEMVERILOG_FILE servo_sweep_top.sv
-set_global_assignment -name SYSTEMVERILOG_FILE DE1_SoC.sv
-set_global_assignment -name SYSTEMVERILOG_FILE sensor_driver.sv
-set_global_assignment -name SYSTEMVERILOG_FILE sensor_driver_tb.sv
-set_global_assignment -name SYSTEMVERILOG_FILE sensor_driver_top.sv
-set_global_assignment -name QIP_FILE history.qip
-set_global_assignment -name SYSTEMVERILOG_FILE sweep_controller_tb.sv
-set_global_assignment -name SYSTEMVERILOG_FILE sweep_controller_top.sv
 set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
 set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
 set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
@@ -678,4 +667,28 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_R[6]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_R[7]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_SYNC_N
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_VS
+set_global_assignment -name SYSTEMVERILOG_FILE sweep_rom.sv
+set_global_assignment -name SYSTEMVERILOG_FILE display_sweep_FSM.sv
+set_global_assignment -name SYSTEMVERILOG_FILE line_drawer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE init_FSM.sv
+set_global_assignment -name SYSTEMVERILOG_FILE synch.sv
+set_global_assignment -name SYSTEMVERILOG_FILE drawer.sv
+set_global_assignment -name VERILOG_FILE altera_up_avalon_video_vga_timing.v
+set_global_assignment -name VERILOG_FILE CLOCK25_PLL.v
+set_global_assignment -name SYSTEMVERILOG_FILE video_driver.sv
+set_global_assignment -name SYSTEMVERILOG_FILE fb_ram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE object_plotter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE object_plotter_tb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE radar_status.sv
+set_global_assignment -name SYSTEMVERILOG_FILE sweep_controller.sv
+set_global_assignment -name SYSTEMVERILOG_FILE servo_driver.sv
+set_global_assignment -name SYSTEMVERILOG_FILE servo_sweep_FSM.sv
+set_global_assignment -name SYSTEMVERILOG_FILE servo_sweep_top.sv
+set_global_assignment -name SYSTEMVERILOG_FILE DE1_SoC.sv
+set_global_assignment -name SYSTEMVERILOG_FILE sensor_driver.sv
+set_global_assignment -name SYSTEMVERILOG_FILE sensor_driver_tb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE sensor_driver_top.sv
+set_global_assignment -name QIP_FILE history.qip
+set_global_assignment -name SYSTEMVERILOG_FILE sweep_controller_tb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE sweep_controller_top.sv
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
