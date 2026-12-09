@@ -14,7 +14,7 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 	output VGA_HS;
 	output VGA_SYNC_N;
 	output VGA_VS;
-	inout  wire [35:0] GPIO_0;     // servo, sensor trig, sensor echo
+	inout  wire [33:29] GPIO_0;    // servo, sensor trig, sensor echo
 
 	localparam int SERVO_PIN = 33;
 	localparam int TRIG_PIN  = 31;
@@ -138,7 +138,7 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 	// GPIO: drive servo + trig, everything else (including echo) stays an input
 	genvar gp;
 	generate
-		for (gp = 0; gp < 36; gp++) begin : gpio
+		for (gp = 29; gp <= 33; gp++) begin : gpio
 			if      (gp == SERVO_PIN) assign GPIO_0[gp] = pwm;
 			else if (gp == TRIG_PIN)  assign GPIO_0[gp] = trig;
 			else                      assign GPIO_0[gp] = 1'bz;
