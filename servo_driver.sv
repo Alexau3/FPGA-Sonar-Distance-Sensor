@@ -1,8 +1,17 @@
+/*This module controls the speed at which the servo moves left and right.
+The idea is that we generate a pwm signal holding the duty cycle from 0.5ms - 2.5 ms so that the servo 
+sweeps. 
+inputs: clk reset
+		pulse_tick - the number of clock cycles it takes to keep the pwm high for 20ms
+output: PWM_signal - The signal sent to the servo to move it
+		frame_end - status indicator that signals the end of a 20ms period
+
+*/
 module servo_driver #(
-	parameter logic [19:0] PERIOD    = 20'd1_000_000,
-	parameter logic [19:0] MIN_TICKS = 20'd50_000,
-	parameter logic [19:0] MAX_TICKS = 20'd100_000,
-	parameter logic [19:0] CENTER    = 20'd75_000
+	parameter logic [19:0] PERIOD    = 20'd1_000_000, // length of a period
+	parameter logic [19:0] MIN_TICKS = 20'd50_000, //0.5 ms
+	parameter logic [19:0] MAX_TICKS = 20'd100_000, // 1ms
+	parameter logic [19:0] CENTER    = 20'd75_000 // 0.75ms
 )(
 	input logic clk, reset,
 	input logic [19:0] pulse_tick,
