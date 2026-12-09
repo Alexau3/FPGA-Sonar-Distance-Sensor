@@ -1,6 +1,4 @@
-/*This module controls the speed at which the servo moves left and right.
-The idea is that we generate a pwm signal holding the duty cycle from 0.5ms - 2.5 ms so that the servo 
-sweeps. 
+/*This module generates the pwm used to turn the servo.
 inputs: clk reset
 		pulse_tick - the number of clock cycles it takes to keep the pwm high for 20ms
 output: PWM_signal - The signal sent to the servo to move it
