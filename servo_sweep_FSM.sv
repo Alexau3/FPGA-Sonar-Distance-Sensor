@@ -1,3 +1,9 @@
+/*This module controls the angle at which the servo moves to. It produces a pulse length 
+which is sent to the servo driver and turns that into the pwm signal.
+Inpputs: clk reset
+		period_done - Indicator to change states
+outputs pulse_length - currenty pulse width in clock ticks
+*/
 module servo_sweep_FSM #(
 	parameter int CLK_HZ     = 50_000_000,
 	parameter int MIN_PULSE  = 50_000,     // 1 ms
@@ -14,7 +20,7 @@ module servo_sweep_FSM #(
 	
 	logic [19:0] counter, next_count;
 	
-	always_ff @(posedge clk) begin
+	always_ff @(posedge clk) begin // state logic
 		if(reset) begin
 			ps <= S_IDLE;
 			counter <= 20'((MIN_PULSE + MAX_PULSE) / 2);  // 75000, centered
@@ -28,9 +34,9 @@ module servo_sweep_FSM #(
 		ns = ps;
 		next_count = counter;
 		case (ps)
-			S_IDLE: ns = S_LEFT;
+			S_IDLE: ns = S_LEFT; // Idle state starts moving left
 			
-			S_LEFT: begin
+			S_LEFT: begin // pulse shrinks and servo moves towards 0 degrees
 				if (counter <= MIN_PULSE + STEP) begin
 					ns = S_RIGHT;
 					next_count = 20'(MIN_PULSE);
@@ -38,7 +44,7 @@ module servo_sweep_FSM #(
 					next_count = counter - 20'(STEP);
 			end
 			
-			S_RIGHT: begin
+			S_RIGHT: begin // pulse increases until reached max value
 				if (counter >= MAX_PULSE - STEP) begin
 					ns = S_LEFT;
 					next_count = 20'(MAX_PULSE);
