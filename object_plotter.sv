@@ -1,3 +1,4 @@
+// USed claude to help convert the distance into coordinates to plot onto the VGA.
 // Object plotter: turns one (angle, distance) sample into a 3x3 dot on the radar.
 //  - Position: the point on that angle's sweep_rom line (center (320,420), radius 300 px = 256 cm),
 //    x = 320 + (x1-320)*d/256,  y = 420 - (420-y1)*d/256.
