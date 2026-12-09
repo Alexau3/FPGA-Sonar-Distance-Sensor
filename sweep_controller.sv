@@ -1,13 +1,11 @@
-// Sweep controller (continuous sweep) - radar version.
-//  - The servo never stops: servo_sweep_FSM steps once per servo frame (20 ms).
-//  - The sensor free-runs: a new ping every PING_GAP_CYCLES (>= 60 ms) once the last one is done.
-//  - Every FRAMES_PER_ANGLE frames an angle bin ends: the latest distance is reported as a sample
-//    (angle_idx = bin, distance, sample_valid = write strobe).
-//  - disp_idx / tick drive the on-screen sweep line (display_sweep_FSM): disp_idx = 0..200, tick = 1 cycle per frame.
-//
-// REQUIRES NUM_STEPS * FRAMES_PER_ANGLE = 400 (so disp_idx = frame position / 2 = 0..200, matching sweep_rom)
-// and (MAX_P - MIN_P) / 400 a whole number (125_000 - 25_000) / 400 = 250.  Sweep = 400 frames = 8 s.
-// stop = 1 freezes the servo and the sweep line at the current angle.
+/* This is the sweep controller that controls both the sensor and servo. 
+The servo never stops and continuously sweeps left to right then right to left. 
+Sensor is running constantly and is pinged every 60ms to start measuring.
+Every 4 frames of the servo driver is one measurement. It has a corresponding angle_id that is used to 
+store the distance in the RAM
+//Used claude for these calculations: REQUIRES NUM_STEPS * FRAMES_PER_ANGLE = 400 (so disp_idx = frame position / 2 = 0..200, matching sweep_rom)
+// and (MAX_P - MIN_P) / 400 a whole number (125_000 - 25_000) / 400 = 250.  Sweep = 400 frames = 8 s.stop = 1 freezes the servo and the sweep line at the current angle.
+*/
 module sweep_controller #(
     parameter int PERIOD           = 1_000_000,   // 20 ms servo frame @ 50 MHz
     parameter int MIN_P            = 25_000,      // 0.5 ms
@@ -22,13 +20,13 @@ module sweep_controller #(
 )(
     input  logic       clk, reset, stop, echo,
     output logic       pwm, trig,
-    output logic [6:0] angle_idx,      // bin that just finished (0..NUM_STEPS)
-    output logic [8:0] distance,       // cm, 511 = no echo
-    output logic       sample_valid,   // 1 cycle
-    output logic       sweep_end,      // 1 cycle at each end of the sweep
+    output logic [6:0] angle_idx, // bin that just finished 0-NUM_STEPS
+    output logic [8:0] distance,  // cm, 511 = no echo
+    output logic       sample_valid, // 1 cycle
+    output logic       sweep_end,// 1 cycle at each end of the sweep
     output logic       dir_up,
-    output logic [7:0] disp_idx,       // sweep-line position 0..200 (updated before tick)
-    output logic       tick            // 1 cycle per servo frame (not while stopped)
+    output logic [7:0] disp_idx,// sweep-line position 
+    output logic       tick // 1 cycle per servo frame (
 );
     localparam int  SWEEP_MS = NUM_STEPS * FRAMES_PER_ANGLE * 1000 / 50;
     localparam int  POS_MAX  = NUM_STEPS * FRAMES_PER_ANGLE;
@@ -38,7 +36,7 @@ module sweep_controller #(
     logic [8:0]  sens_dist, last_dist;
     logic [19:0] pulse_length, last_pulse;
     logic [6:0]  cur_idx;
-    logic [8:0]  pos;                       // frames since the MIN end, 0..POS_MAX
+    logic [8:0]  pos; // frames since the MIN end
     logic [7:0]  fc;
     logic [21:0] gap_cnt;
     logic        going_up;
@@ -59,7 +57,7 @@ module sweep_controller #(
         .trig(trig), .done(sens_done), .distance(sens_dist)
     );
 
-    // free-running sensor: ping every PING_GAP_CYCLES, only when the last ping is finished
+    // ping every PING_GAP_CYCLES, only when the last ping is finished
     always_ff @(posedge clk) begin
         if (reset) begin
             start <= 1'b0;  busy <= 1'b0;  gap_cnt <= '0;  last_dist <= '1;
