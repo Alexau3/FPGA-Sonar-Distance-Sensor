@@ -1,3 +1,4 @@
+// Used claude to generate a module to display distance sensing on HEX 5-3 and on HEX2-0 displays the distance in cm
 // HEX status: HEX5..HEX3 = red threshold in cm, HEX2..HEX0 = distance of the latest saved sample ("---" = no echo).
 // The distance display is refreshed at most every HOLD_CYCLES so the digits are readable.
 module radar_status #(parameter int HOLD_CYCLES = 12_500_000)(
