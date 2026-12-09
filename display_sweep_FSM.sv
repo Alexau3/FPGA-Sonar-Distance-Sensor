@@ -1,3 +1,7 @@
+/*This module is the line that sweeps across the VGA screen.
+It uses the ticks from each period of the swervo so that they are in synch when looking 
+at on hardware.
+*/
 module display_sweep_FSM #(
 	parameter bit MIRROR   = 1'b0,   // 1 = flip left/right if the sweep runs backward
 	parameter int LAST_IDX = 200     // highest servo index
