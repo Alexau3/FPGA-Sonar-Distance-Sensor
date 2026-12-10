@@ -16,7 +16,7 @@ module servo_driver_tb;
     logic        clk = 1'b0, reset = 1'b1;
     logic [19:0] pulse_tick = CTR_T;
     logic        PWM_signal;
-	 logic frame_done;
+	 logic frame_end;
     servo_driver #(.PERIOD(PERIOD), .MIN_TICKS(MIN_T),
                    .MAX_TICKS(MAX_T), .CENTER(CTR_T))
         dut (.*);
