@@ -84,7 +84,7 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 							 .x(l_x), .y(l_y),
 							 .done);
 	
-	// the two layers: radar and sweeper
+	// radar and sweeper
 	fb_ram fb_radar (.wclk(CLOCK_50), .rclk(CLOCK_50),
 						  .write_enable(radar_we),
 						  .wdata(~clearing),
@@ -99,7 +99,7 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 						  .rx(x), .ry(y),
 						  .rdata(pix_sweep));
 	
-	// ---------------- radar drawing (runs once at startup) ----------------
+	//radar drawing
 	draw_speed speed (.clk(CLOCK_50),
 							.reset(system_reset),
 							.clk_sel(SW[6:5]),
@@ -123,8 +123,8 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 								 .active(clearing),
 								 .done(clear_done));
 	
-	// ---------------- servo position and the on-screen sweep ----------------
-	// the real servo + sensor controller. tick = one pulse per 20 ms servo frame, servo_idx = sweep line 0..200
+	//servo position and the on screen sweep
+
 	logic stop, echo, pwm, trig, sample_valid, sweep_end, dir_up;
 	logic [6:0] angle_idx;
 	logic [8:0] distance;
@@ -135,16 +135,9 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 								  .pwm, .trig, .angle_idx, .distance, .sample_valid, .sweep_end, .dir_up,
 								  .disp_idx(servo_idx), .tick(period_done));
 
-	// GPIO: drive servo + trig, everything else (including echo) stays an input
-	genvar gp;
-	generate
-		for (gp = 29; gp <= 33; gp++) begin : gpio
-			if      (gp == SERVO_PIN) assign GPIO_0[gp] = pwm;
-			else if (gp == TRIG_PIN)  assign GPIO_0[gp] = trig;
-			else                      assign GPIO_0[gp] = 1'bz;
-		end
-	endgenerate
-
+	// GPIO trig and servo pin
+	assign GPIO_0[TRIG_PIN] = trig;
+	assign GPIO_0[SERVO_PIN] = pwm;
 	display_sweep_FSM sweeper (.clk(CLOCK_50),
 							 .reset(system_reset),
 							 .ready,
@@ -157,8 +150,8 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 							 .busy(sw_busy),
 							 .x0(sx0), .y0(sy0), .x1(sx1), .y1(sy1));
 	
-	// ---------------- detected objects: red = within threshold, green = farther ----------------
-	// threshold = (SW[4:1] + 1) * 10 cm  (10 .. 160 cm).  Dots are drawn when a sample is saved.
+	//detected objects: red = within threshold, green = farther
+	// Dots are drawn when a sample is saved.
 	logic [7:0] thr_cm;
 	assign thr_cm = 8'((SW[4:1] + 5'd1) * 8'd10);
 
@@ -183,7 +176,7 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 						  .wx(clearing ? c_x : ox), .wy(clearing ? c_y : oy),
 						  .rx(x), .ry(y), .rdata(pix_obj_r));
 
-	// ---------------- color: red dots, green dots, sweep line, radar ----------------
+	//color: red dots, green dots, sweep line, radar
 	always_comb begin
 		if      (pix_obj_r)  {r, g, b} = 24'hFF2020;   // object within the threshold
 		else if (pix_obj_g)  {r, g, b} = 24'h00FF00;   // object farther away
@@ -192,10 +185,11 @@ module DE1_SoC (HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, KEY, LEDR, SW,
 		else                 {r, g, b} = 24'h000000;
 	end
 
-	// HEX5..3 = threshold (cm), HEX2..0 = latest distance
+	// HEX5-3 = threshold (cm), HEX2-0 = latest distance
 	radar_status stat (.clk(CLOCK_50), .reset(system_reset), .sample_valid, .distance, .thr_cm,
 							 .HEX0, .HEX1, .HEX2, .HEX3, .HEX4, .HEX5);
-
+	
+	// Used claude to define hardware debugging signals
 	// LEDR: 9 ready, 7 plotter busy, 6 stop, 5 sweeping up, 4 toggles per sample, 3 echo pin, 2 servo PWM, 1 radar drawing, 0 clearing
 	logic sample_led;
 	always_ff @(posedge CLOCK_50) begin
