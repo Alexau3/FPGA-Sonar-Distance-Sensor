@@ -37,9 +37,9 @@ module sensor_driver_tb;
    initial begin
 		repeat (3) @(posedge clk);
 		reset = 0;
-		ping(25);    // expect 25
-		ping(-1);    // expect 511 (timeout)
-		ping(50);    // expect 511 (beyond MAX_CM)
+		ping(25);// expect 25
+		ping(-1);// expect 511 timeout
+		ping(50);// expect 511 beyond MAX_CM
 		$stop;
 	end
 endmodule // sensor_driver_tb
