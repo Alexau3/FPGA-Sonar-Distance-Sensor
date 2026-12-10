@@ -1,3 +1,4 @@
+// Used claude to write a test bench for the object plotter
 `timescale 1ns/1ps
 module object_plotter_tb;
     logic clk = 0, reset = 1, ready = 1, sample_valid = 0;
