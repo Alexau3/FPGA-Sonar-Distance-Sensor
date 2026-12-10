@@ -1,5 +1,5 @@
 `timescale 1ms / 1ns
-
+// Used claude to generate this test bench verified by hand before checking on hardware. 
 // Testbench for servo_driver.
 // Timing is scaled so the waveform reads like the real servo signal:
 // a 2 us clock (instead of 20 ns) and parameters 100x smaller, so
