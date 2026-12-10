@@ -1,3 +1,7 @@
+// This is the testbench for our display_sweep_fsm module
+// tracking the sweep up and down of a few indexes and monitoring
+// the output values, tracking the reset behavior.
+
 `timescale 1 ns / 1 ps
 module display_sweep_fsm_tb();
 	logic clk, reset, ready, tick, line_done;
