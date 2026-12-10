@@ -1,3 +1,5 @@
+// This is the sensor driver tb, it replicates a trigger being emmited and echo being captured after a certain amount of time
+// This replicates the distance detection of the sensor, sending out a wave and waiting for the wave to bounce back.
 module sensor_driver_tb;
     logic clk = 0, reset = 1, start = 0, echo = 0;
     logic trig, done;
